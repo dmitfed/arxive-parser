@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальный поиск и скачивание статей arXiv">
+  <title>arXiv — поиск статей</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="arXiv — поиск статей, главная страница">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h9.5L19 9v10.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z"/><path d="M14 4.5V9h5M7.5 13h8M7.5 16.5h6"/></svg>
+        </span>
+        <span class="brand-name">arXiv <span>коллекция</span></span>
+      </a>
+      <span class="local-badge"><span class="local-dot" aria-hidden="true"></span>Локальное приложение</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow"><span aria-hidden="true">✳</span> Личная библиотека исследований</p>
+        <h1>Поиск статей</h1>
+        <p class="page-intro">Найдите исследования по теме и сохраните PDF на свой компьютер.</p>
+      </div>
+      <span class="source-badge"><span aria-hidden="true">↗</span> Источник: arXiv.org</span>
+    </div>
+
+    <div class="workspace">
+      <section class="settings-card" aria-labelledby="settings-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">01 / НАСТРОЙКИ</p>
+            <h2 id="settings-title">Параметры поиска</h2>
+          </div>
+          <span class="heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          </span>
+        </div>
+
+        <form id="search-form" novalidate>
+          <fieldset id="criteria-fields" class="criteria-fields">
+            <div class="field">
+              <label for="keywords">Ключевые слова и фразы <span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="keywords" name="keywords" rows="4" placeholder="machine learning&#10;graph neural networks" required aria-describedby="keywords-hint"></textarea>
+              <p class="field-hint" id="keywords-hint">До 30 слов и фраз, каждое — с новой строки.</p>
+            </div>
+
+            <div class="field">
+              <label for="fields">Где искать</label>
+              <div class="select-wrap">
+                <select id="fields" name="fields">
+                  <option value="title,abstract">В названии и аннотации</option>
+                  <option value="title">Только в названии</option>
+                  <option value="abstract">Только в аннотации</option>
+                  <option value="all">Во всех полях метаданных</option>
+                </select>
+              </div>
+              <p class="field-hint">Поиск выполняется по метаданным, без текста PDF.</p>
+            </div>
+
+            <fieldset class="field radio-fieldset">
+              <legend>Условие совпадения</legend>
+              <div class="choice-row">
+                <label class="choice"><input type="radio" name="match" value="any" checked><span>Любое слово или фраза</span></label>
+                <label class="choice"><input type="radio" name="match" value="all"><span>Все слова и фразы</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field subjects-field" aria-labelledby="subjects-label">
+              <div class="subjects-heading">
+                <span id="subjects-label" class="field-label">Темы arXiv</span>
+                <button type="button" id="subjects-reset" class="subjects-reset" disabled>Сбросить</button>
+              </div>
+              <p id="subjects-selection" class="subjects-selection" aria-live="polite">Все темы</p>
+              <ul id="subjects-selected" class="subjects-selected" aria-label="Выбранные темы" tabindex="0" hidden></ul>
+              <p id="subjects-error" class="subjects-error" role="alert" hidden></p>
+              <button type="button" id="subjects-retry" class="button button-outline subjects-retry" hidden>Повторить загрузку списка</button>
+              <details class="subjects-picker" id="subjects-picker">
+                <summary>Выбрать темы <span aria-hidden="true">⌄</span></summary>
+                <div class="subjects-picker-body">
+                  <label class="subject-filter-label" for="subjects-filter">Поиск по коду или названию</label>
+                  <input id="subjects-filter" type="text" placeholder="Например, cs.AI или quantum" autocomplete="off" aria-describedby="subjects-hint">
+                  <p class="field-hint" id="subjects-hint">Несколько тем объединяются по условию «или».</p>
+                  <p id="subjects-status" class="subjects-status" role="status" aria-live="polite">Загружаем список тем…</p>
+                  <div id="subjects-list" class="subjects-list" aria-label="Темы по разделам"></div>
+                </div>
+              </details>
+              <p class="field-hint">Без выбора поиск охватывает все темы.</p>
+            </div>
+
+            <div class="field">
+              <label for="date-type">Учитывать дату</label>
+              <div class="select-wrap">
+                <select id="date-type" name="date_type" aria-describedby="date-type-hint">
+                  <option value="submitted">Первой подачи статьи</option>
+                  <option value="updated">Последнего обновления записи</option>
+                </select>
+              </div>
+              <p class="field-hint" id="date-type-hint">Обновление может относиться и к метаданным статьи.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">Период <span class="required-mark" aria-hidden="true">*</span></div>
+              <div class="date-grid">
+                <div><label class="sub-label" for="date-from">С</label><input id="date-from" name="date_from" type="date" required></div>
+                <div><label class="sub-label" for="date-to">По</label><input id="date-to" name="date_to" type="date" required></div>
+              </div>
+              <p class="field-hint">Обе даты включены. Часовой пояс — UTC.</p>
+            </div>
+
+            <div class="field">
+              <label for="max-results">Максимум статей <span class="optional">необязательно</span></label>
+              <input id="max-results" name="max_results" type="number" min="1" step="1" inputmode="numeric" placeholder="Без ограничения">
+            </div>
+          </fieldset>
+
+          <div class="field output-field">
+            <label for="output-dir">Папка для PDF</label>
+            <input id="output-dir" name="output_dir" type="text" placeholder="~/Documents/arxiv-papers" autocomplete="off" aria-describedby="output-hint">
+            <p class="field-hint" id="output-hint">Путь к папке на этом компьютере. Укажите его перед загрузкой.</p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <button class="button button-primary search-button" id="search-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+            Найти статьи <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="source-note">
+          <span class="source-note-icon" aria-hidden="true">i</span>
+          <p>Для поиска используется <a href="https://info.arxiv.org/help/api/user-manual.html" target="_blank" rel="noopener noreferrer">API arXiv</a>. Время загрузки зависит от количества статей.</p>
+        </div>
+      </section>
+
+      <section class="results-card" aria-labelledby="results-title">
+        <div class="results-header">
+          <div>
+            <p class="section-kicker">02 / ПОДБОРКА</p>
+            <h2 id="results-title">Результаты поиска</h2>
+            <p class="results-subtitle" id="results-subtitle">Ваша подборка появится здесь</p>
+          </div>
+          <span class="result-count" id="result-count" hidden></span>
+        </div>
+
+        <div id="job-status" class="job-status" role="status" aria-live="polite" hidden>
+          <div class="job-status-row">
+            <div class="job-label"><span class="spinner" aria-hidden="true"></span><span id="job-message">Подготовка…</span></div>
+            <div class="job-actions">
+              <button type="button" id="retry-job" class="button button-quiet" hidden>Проверить снова</button>
+              <button type="button" id="cancel-job" class="button button-quiet" hidden>Остановить</button>
+            </div>
+          </div>
+          <div id="progress-area" class="progress-area" hidden>
+            <progress id="job-progress" aria-label="Ход выполнения"></progress>
+            <span id="job-progress-label"></span>
+          </div>
+        </div>
+
+        <details class="history-section" id="history-section" hidden>
+          <summary>Последние задания</summary>
+          <div class="history-body">
+            <div id="history-list" class="history-list"></div>
+            <button type="button" id="refresh-history" class="button button-outline history-refresh">Обновить список</button>
+          </div>
+        </details>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration" aria-hidden="true">
+            <div class="paper paper-back"></div>
+            <div class="paper paper-front"><span></span><span></span><span></span></div>
+            <div class="search-lens"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m14.6 14.6 4.4 4.4"/></svg></div>
+            <span class="illustration-star">✳</span>
+          </div>
+          <h3>Пока здесь пусто</h3>
+          <p>Укажите ключевые слова и период, а затем запустите поиск. Здесь появится список подходящих статей.</p>
+        </div>
+
+        <div id="result-content" hidden>
+          <div id="search-warning" class="notice notice-warning" role="status" hidden></div>
+          <div id="stale-warning" class="notice notice-warning" role="status" hidden>Параметры поиска изменились. Запустите поиск снова, чтобы обновить подборку.</div>
+          <div class="download-bar">
+            <div class="download-description">
+              <strong>Сохранить подборку</strong>
+              <span>PDF будут переименованы и сохранены в указанную папку.</span>
+            </div>
+            <button type="button" id="download-button" class="button button-primary download-button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v10m-4-4 4 4 4-4M5 16.5v3h14v-3"/></svg>
+              Скачать PDF
+            </button>
+          </div>
+          <div id="download-summary" class="download-summary" role="status" aria-live="polite" hidden></div>
+          <div class="list-heading"><h3>Найденные статьи</h3><span id="shown-count"></span></div>
+          <div id="papers-list" class="papers-list"></div>
+          <button type="button" id="show-more" class="button button-outline show-more" hidden>Показать ещё</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer"><span>Для вашей личной исследовательской библиотеки</span><span>Данные предоставлены arXiv</span></footer>
+  </main>
+</body>
+</html>

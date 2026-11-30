@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arxiv-org-parser"
+version = "0.1.0"
+description = "Локальное веб-приложение для поиска и загрузки статей arXiv"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "starlette>=0.37,<2",
+    "uvicorn>=0.23,<1",
+    "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7,<10", "httpx>=0.27,<1"]
+
+[tool.setuptools.packages.find]
+include = ["arxiv_downloader*"]
+
+[tool.setuptools.package-data]
+arxiv_downloader = ["templates/*.html", "static/*.js", "static/*.css", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
